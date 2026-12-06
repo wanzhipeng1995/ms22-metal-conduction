@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>材料的电性能(一):载流子与迁移数 · 金属导电机制 · 马西森定律 · 电阻率与温度、压力、缺陷、固溶体</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 布局:页头 + 8 个步骤;主画布(全宽);副画布 | 本步讲解(要点 + 推理链 + 试一试);控制;名词解释;原理与公式。 */
+:root{
+  --bg:#F1F1F5; --surface:#FFFFFF; --surface-2:#F5F5F9; --ink:#191A24; --muted:#5E6072; --line:#D8D9E3;
+  --accent:#4C3FB8; --accent-ink:#FFFFFF; --accent-soft:#E7E4FA;
+  --atom:#3B3D52; --pos:#E03131; --neg:#1C7ED6; --wave:#4C3FB8; --c1:#E8590C; --c2:#2B8A3E; --c3:#C2255C; --gap:#E03131;
+  --grid:rgba(25,26,36,.08); --tick:rgba(25,26,36,.45); --pill:rgba(255,255,255,.93); --canvas:#FBFBFD;
+  --f-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --f-num:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Roboto Mono",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.6}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:0 0 4px}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.15;margin:0;font-weight:750}
+.lede{margin:6px 0 0;color:var(--muted);max-width:86ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.tab small{font-size:11.5px;color:var(--muted)}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;padding:10px 14px 8px;flex-wrap:wrap}
+.panel-head b{font-size:14px;font-weight:650}
+.panel-head span{font-size:12px;color:var(--muted)}
+.cv{position:relative;width:100%;background:var(--canvas)}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#aBox{aspect-ratio:2.5/1;min-height:240px}
+#bBox{aspect-ratio:1.3/1}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:13px;margin:0;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.lesson h3{margin:0;font-size:17px}
+.lesson p{margin:0;font-size:14.5px}
+.lesson ul,.lesson ol{margin:0;padding-left:20px;font-size:14px}
+.lesson li+li{margin-top:3px}
+.chain{border-left:3px solid var(--accent);padding:6px 0 6px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.chain .q{font-family:"Times New Roman",Times,serif;font-size:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;overflow-x:auto;white-space:nowrap}
+.chain .q small{font-family:var(--f-ui);font-size:12px;color:var(--muted);margin-left:8px}
+.try{background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:14px}
+.try b{color:var(--accent)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px;align-items:end}
+.field{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.field label{font-size:13.5px}
+.field output{font-family:var(--f-num);font-size:13px;font-weight:600}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:14px;border-radius:8px;padding:7px 12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.read{font-family:var(--f-num);font-size:13.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;white-space:pre-wrap}
+.term{border-bottom:1.5px dotted var(--accent);cursor:help}
+.tip{position:fixed;z-index:50;max-width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.55;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--accent)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gloss div{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface-2);font-size:13.5px}
+.gloss div b{display:block;color:var(--accent);margin-bottom:2px}
+details.theory{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.theory>summary{cursor:pointer;padding:14px 16px;font-weight:650;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.theory>summary::-webkit-details-marker{display:none}
+details.theory>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.theory[open]>summary::before{transform:rotate(45deg)}
+details.theory>summary span{font-weight:400;color:var(--muted);font-size:13px}
+.tb{padding:0 16px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+.tb h3{font-size:15px;margin:0 0 6px}
+.tb p{margin:0 0 8px}
+.eq{font-family:"Times New Roman",Times,serif;font-size:17px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
+@media (max-width:900px){.pair,.tb{grid-template-columns:minmax(0,1fr)} #aBox{aspect-ratio:1.6/1} .tab{flex:1 1 calc(50% - 8px)}}
+</style>
+</head>
+<body>
+<style>
+.ctab{border-collapse:collapse;font-size:12.5px;width:100%;margin:6px 0}
+.ctab th,.ctab td{border:1px solid var(--line);padding:2px 6px;text-align:center}
+.ctab th{background:var(--surface-2);color:var(--muted);font-weight:600}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">材料物理性能(北航·田莳)第2章 2.1 引言 · 2.2 电子类载流子导电 · 交互演示</p>
+      <h1>电流是怎么走过金属的,又是什么在阻挡它</h1>
+      <p class="lede">先分清<b>谁在导电</b>(电子、空穴、正负离子,用迁移数衡量),再看金属里电子怎样被晶格振动、杂质、缺陷散射——这就是电阻的来源。由此推出<b>马西森定律</b> ρ = ρ′ + ρ(T),并逐一回答:温度、压力、冷加工、缺陷、样品尺寸、晶体取向、固溶体、有序化、多相合金如何改变电阻率。每一步都有可调参数。</p>
+    </div>
+    <div class="tabs" role="group" aria-label="步骤" id="tabs"></div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head"><b id="aTitle"></b><span id="aSub"></span></div>
+    <div class="cv" id="aBox"><canvas id="cvA"></canvas></div>
+  </section>
+
+  <section class="pair">
+    <div class="panel">
+      <div class="panel-head"><b id="bTitle"></b><span id="bSub"></span></div>
+      <div class="cv" id="bBox"><canvas id="cvB"></canvas></div>
+    </div>
+    <div class="card lesson" id="lesson"></div>
+  </section>
+
+  <section class="card">
+    <h2>控制</h2>
+    <div class="ctl" id="ctl"></div>
+    <div class="btns" id="btns"></div>
+    <div class="read" id="read" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>名词解释(正文里带虚线下划线的词可以点开)</h2>
+    <div class="gloss" id="gloss"></div>
+  </section>
+
+  <details class="theory">
+    <summary>本页公式汇总<span>迁移数 · 电导率 · 马西森 · 各种影响</span></summary>
+    <div class="tb">
+      <section><h3>基本关系</h3><div class="eq">t_x = σ_x/σ_T;J = σE;R = ρL/S;σ = 1/ρ
+经典 σ = ne²l/(m v̄);能带理论 σ = n_ef e² l_F/(m* v_F)
+散射系数 μ = 1/l:ρ = m* v_F μ/(n_ef e²)</div></section>
+      <section><h3>温度、压力、缺陷</h3><div class="eq">ρ = ρ′ + ρ(T)(马西森);ρ_t = ρ₀(1+αT);ρ(T) ∝ T(T &gt; ⅔Θ_D)、T⁵(T ≪ Θ_D)、T²(~2 K)
+ρ_p = ρ₀(1+φp);Δρ = Aεⁿ + Bεᵐ;Δρ_空位 = A e^(−E/kT)
+薄膜 ρ_d = ρ_∞(1 + L/d);多晶 ρ = (2ρ⊥ + ρ∥)/3</div></section>
+      <section><h3>合金</h3><div class="eq">ρ = ρ₀ + ρ′ + Δ(偏离马西森);ρ′ = CΔρ
+诺伯里–林德:Δρ = a + b(ΔZ)²;连续固溶体 ρ 极大在 50 at%
+两相合金(σ 比 0.75–0.95):σ_c = σ_αV_α + σ_β(1−V_α)</div></section>
+    </div>
+  </details>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, PI = Math.PI;
+const GL = {
+  '载流子': '电荷的载体:电子、空穴、正离子、负离子。',
+  '迁移数': 't_x = σ_x/σ_T(也叫输运数):某一种载流子输运电荷的电导率占总电导率的分数。t_i > 0.99 的叫离子(电)导体,t_i < 0.99 叫混合(电)导体。',
+  '电导率': 'σ,J = σE 中的比例常数,单位 S/m;ρ = 1/σ 为电阻率,单位 Ω·m(常用 μΩ·cm)。',
+  '相对电导率': 'IACS%:以国际标准软纯铜(20 ℃,ρ = 0.01724 Ω·mm²/m)的电导率为 100% 的百分数,如 Fe 17%、Al 65%。',
+  '有效质量': 'm*,考虑晶体点阵对电场作用后的电子等效质量。',
+  '散射系数': 'μ = 1/l(平均自由程的倒数);温度升高使 μ_T 增大,杂质使 Δμ 增大。',
+  '马西森定律': 'ρ = ρ′ + ρ(T):总电阻率 = 与杂质浓度、点缺陷、位错有关(与温度无关)的剩余电阻率 + 与温度有关的基本电阻率。',
+  '剩余电阻率': '在极低温度(一般 4.2 K)下测得的金属电阻率,反映杂质和缺陷;ρ_300K/ρ_4.2K 是衡量金属纯度的重要指标。',
+  '电阻温度系数': 'ᾱ = (ρ_t − ρ₀)/(ρ₀T),除过渡族金属外纯金属近似为 4×10⁻³ /℃。',
+  '德拜温度': 'Θ_D,晶格振动的特征温度。T > ⅔Θ_D 电阻率正比于 T,T ≪ Θ_D 正比于 T⁵。',
+  '电子–声子散射': '电子被晶格热振动(声子)散射,是纯金属在整个温区电阻的主要来源;约 2 K 时电子–电子散射使 ρ ∝ T²。',
+  '正常金属': '压力增大时电阻率下降的金属(Fe、Co、Ni、Pd、Pt、Cu、Ag、Au…);相反的称反常金属(碱金属、稀土、Ca、Sr、Sb、Bi)。',
+  '尺寸效应': '试样尺寸与电子自由程同量级时,表面散射带来附加电阻:ρ_d = ρ_∞(1 + L/d)。',
+  '诺伯里–林德法则': '低浓度合金中 1 at% 溶质引起的附加电阻率 Δρ = a + b(ΔZ)²,ΔZ 为溶质与溶剂价数差。',
+  'K 状态': '含过渡族金属的合金(Ni–Cr 等)回火时电阻反常升高、冷加工使电阻降低的状态,源于约 1000 个原子的成分聚集区使电子散射增强(“不均匀固溶体”)。',
+  '有序合金': '固溶体有序化后势场更对称、电子散射几率大大降低,电阻率明显降低(Cu₃Au、CuAu 退火态);有序–无序转变点以上电阻率升高。',
+  '间隙相': '导电性与金属相似,部分是良导体。'
+};
+$('gloss').innerHTML = Object.entries(GL).map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('');
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+let tipFor = null;
+function showTip(el) { const t = el.dataset.t; tip.innerHTML = `<b>${t}</b><br>${GL[t] || ''}`; tip.hidden = false; const r = el.getBoundingClientRect(); const tw = tip.offsetWidth, th = tip.offsetHeight; let x = Math.min(window.innerWidth - tw - 12, Math.max(12, r.left)); let y = r.bottom + 6; if (y + th > window.innerHeight - 8) y = r.top - th - 6; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tipFor = el; }
+document.addEventListener('mouseover', e => { const el = e.target.closest('.term'); if (el) showTip(el); });
+document.addEventListener('mouseout', e => { const el = e.target.closest('.term'); if (el && tipFor === el) { tip.hidden = true; tipFor = null; } });
+document.addEventListener('click', e => { const el = e.target.closest('.term'); if (el) { if (tipFor === el && !tip.hidden) { tip.hidden = true; tipFor = null; } else showTip(el); } else if (!e.target.closest('.tip')) { tip.hidden = true; tipFor = null; } });
+
+const T = (w, l) => `<span class="term" data-t="${w}">${l || w}</span>`;
+/* ================= 画布工具 ================= */
+let C = {};
+const VARS = ['bg','surface','surface-2','ink','muted','line','accent','atom','pos','neg','wave','c1','c2','c3','gap','grid','tick','pill','canvas','f-ui','f-num'];
+function readColors() { const cs = getComputedStyle(document.documentElement); VARS.forEach(v => C[v] = cs.getPropertyValue('--' + v).trim()); }
+const cvs = {}; let dpr = 1;
+function setup(id) { const c = $(id); cvs[id] = { c, g: c.getContext('2d'), w: 0, h: 0 }; new ResizeObserver(() => { const r = c.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); Object.assign(cvs[id], { w: r.width, h: r.height }); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }).observe(c.parentElement); }
+['cvA', 'cvB'].forEach(setup);
+function begin(id) { const o = cvs[id]; o.g.setTransform(dpr, 0, 0, dpr, 0, 0); o.g.clearRect(0, 0, o.w, o.h); return o; }
+function arrow(g, x1, y1, x2, y2, col, lw = 2.2) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), hs = Math.min(9, L * .45);
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * hs * .8, y2 - Math.sin(a) * hs * .8); g.stroke();
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(a - .45) * hs, y2 - Math.sin(a - .45) * hs); g.lineTo(x2 - Math.cos(a + .45) * hs, y2 - Math.sin(a + .45) * hs); g.closePath(); g.fill();
+}
+function pill(g, txt, x, y, col, align = 'center', size = 12) {
+  g.font = `600 ${size}px ${C['f-ui']}`; const tw = g.measureText(txt).width + 10, h = size + 7;
+  const x0 = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+  g.fillStyle = C.pill; g.beginPath(); g.roundRect ? g.roundRect(x0, y - h / 2, tw, h, 4) : g.rect(x0, y - h / 2, tw, h); g.fill();
+  g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, x0 + 5, y + .5);
+}
+function txt(g, s, x, y, col, size = 12, align = 'center', base = 'middle', weight = 500) { g.font = `${weight} ${size}px ${C['f-ui']}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = base; g.fillText(s, x, y); }
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+// 通用坐标系
+function axes(g, W, H, o) {
+  const { x0, x1, y0, y1, L = 46, R = 14, T = 14, B = 30, xl = '', yl = '', xt = null } = o;
+  const pw = W - L - R, ph = H - T - B, X = x => L + (x - x0) / (x1 - x0) * pw, Y = y => T + ph - (y - y0) / (y1 - y0) * ph;
+  g.strokeStyle = C.grid; g.lineWidth = 1; g.font = `10.5px ${C['f-num']}`; g.fillStyle = C.muted;
+  const ys = niceStep((y1 - y0) / 5); g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let y = Math.ceil(y0 / ys) * ys; y <= y1 + 1e-9; y += ys) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(L + pw, Y(y)); g.stroke(); g.fillText(+y.toFixed(2) + '', L - 5, Y(y)); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  if (xt) xt.forEach(([v, s]) => { g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), T + ph); g.stroke(); g.fillText(s, X(v), T + ph + 5); });
+  else { const xs = niceStep((x1 - x0) / 6); for (let x = Math.ceil(x0 / xs) * xs; x <= x1 + 1e-9; x += xs) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), T + ph); g.stroke(); g.fillText(+x.toFixed(2) + '', X(x), T + ph + 5); } }
+  g.strokeStyle = C.tick; g.beginPath(); g.moveTo(L, T); g.lineTo(L, T + ph); g.lineTo(L + pw, T + ph); g.stroke();
+  g.fillStyle = C.muted; g.font = `11px ${C['f-ui']}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(yl, L + 5, T + 2);
+  g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(xl, L + pw - 4, T + ph - 3);
+  return { X, Y, L, T, pw, ph };
+}
+function curve(g, fn, a, b, X, Y, col, lw = 2, dash = [], n = 300) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = fn(x); i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); } g.stroke(); g.setLineDash([]); }
+
+
+const P = { t: 0, E1: 1.5, T1: 0.4, im1: 0.1, TD2: 300, rr2: 3, T2: 150, ep3: 0.4, Ta3: 300, Tq3: 1000, E3: 1.0, p3: 1.0, d4: 100, L4: 50, ra4: 1.2, c5: 0.3, rA5: 1.7, rB5: 2.2, C5: 25, eta5: 0, dz5: 2, Tt5: 450, cw5: 0, va6: 0.5, sr6: 0.85, cnt: 0 };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const f1 = v => (+v).toFixed(1), f2 = v => (+v).toFixed(2), f3 = v => (+v).toFixed(3), f0 = v => (+v).toFixed(0);
+const g0 = document.createElement('canvas').getContext('2d');
+function alpha(col, a) { g0.fillStyle = col; const c = g0.fillStyle; if (c[0] === '#') { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; } return c.replace(/rgba?\(([^)]*)\)/, (m, s) => `rgba(${s.split(',').slice(0, 3).join(',')},${a})`); }
+function dot(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+function ln(g, x1, y1, x2, y2, col, lw = 1.5, dash = []) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function poly(g, pts, col, lw = 1.5, close = false, fill = null, dash = []) { if (!pts.length) return; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (close) g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (col) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.stroke(); g.setLineDash([]); } }
+const sci = v => { if (v === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(v))); const m = v / Math.pow(10, e); return Math.abs(e) < 3 ? (+v.toPrecision(3)) + '' : m.toFixed(2) + '×10' + String(e).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]); };
+// Bloch–Grüneisen:ρ_ph(T)/ρ_ph(Θ) 的归一化形式(补充:书只给出 T 与 T^5 两个极限)
+function bgInt(x) { const n = 60, h = x / n; let s = 0; for (let i = 0; i <= n; i++) { const u = i * h; const f = u < 1e-6 ? 0 : Math.pow(u, 5) / ((Math.exp(u) - 1) * (1 - Math.exp(-u))); s += f * (i === 0 || i === n ? 1 : i % 2 ? 4 : 2); } return s * h / 3; }
+const bg = (T, th) => T <= 0 ? 0 : 4 * Math.pow(T / th, 5) * bgInt(th / T) / (4 * bgInt(1));
+const STEPS = [];
+
+/* ===================== ① 载流子、迁移数与金属导电的本质 ===================== */
+const NEL = 70;
+STEPS.push({ tab: ['① 载流子 · 迁移数 · 导电本质', 'σ = n e² l /(m v)'], aT: '金属中的电子:电场加速 + 散射中断(碰撞用小闪光表示)', aS: '电子只在偏离理想周期场的地方(热振动、杂质、缺陷)才被散射;散射越频繁,平均定向速度越小,电导率越低', bT: '材料导电性的“排行榜”(对数坐标)', bS: '金属 10⁻⁶ Ω·cm 量级;半导体居中;绝缘体可达 10²² Ω·cm',
+  enter() { P.E1 = 1.5; P.T1 = 0.4; P.im1 = 0.1; this.el = null; syncCtl(); },
+  tick(dt) { if (!this.el) { this.el = []; for (let i = 0; i < NEL; i++) this.el.push({ x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2, fl: 0 }); this.vd = 0; }
+    const gam = 1.0 + 14 * P.T1 + 30 * P.im1, vth = 1.0; let sum = 0; this.el.forEach(e => { e.vx += P.E1 * 0.9 * dt; if (Math.random() < gam * dt) { const a = Math.random() * TAU; e.vx = Math.cos(a) * vth; e.vy = Math.sin(a) * vth; e.fl = 1; } e.fl = Math.max(0, e.fl - dt * 4); e.x += e.vx * dt * 0.12; e.y += e.vy * dt * 0.12; if (e.x > 1) e.x -= 1; if (e.x < 0) e.x += 1; if (e.y > 1) e.y -= 1; if (e.y < 0) e.y += 1; sum += e.vx; }); this.vd = 0.95 * (this.vd || 0) + 0.05 * (sum / this.el.length); },
+  ctl: [['E1', '电场强度 E', 0, 3, 0.05, f2], ['T1', '晶格热振动(温度)', 0, 1, 0.01, f2], ['im1', '杂质 / 缺陷浓度', 0, 1, 0.01, f2]],
+  lesson() { const gam = 1 + 14 * P.T1 + 30 * P.im1, tau = 1 / gam, sig = tau; return `<h3>① 载流子与金属导电机制(2.1、2.2.1)</h3>
+<p>电流是电荷的定向运动,电荷的载体称${T('载流子')}:电子、空穴、正离子或负离子。表征某种载流子对导电贡献的是${T('迁移数')} t_x = σ_x/σ_T(2.1);习惯上用 t_i⁺、t_i⁻、t_e、t_h 分别表示正离子、负离子、电子、空穴,t_i > 0.99 的称离子(电)导体,t_i < 0.99 称混合(电)导体。书中表 2.1:NaCl 在 400–600 ℃ 几乎纯离子导电(t⁺ ≈ 1.00,t⁻ ≈ 0.00–0.05);AgCl、AgBr 约 0.99;BaF₂、PbF₂ 的负离子迁移数 ≈ 1.00;ZrO₂ + 7% CaO 在 800 ℃ 以上 t_i ≈ 1.00 而 1500 ℃ 时电子/空穴迁移数增大到 10⁻⁴ 量级甚至接近半数——说明同一材料在不同温度下载流子种类会变。</p>
+<p>表征电性能的主要参量是${T('电导率')}。欧姆定律的微分形式 J = σE(2.2),R = ρL/S(2.3),ρ = 1/σ;ρ 的单位 Ω·m,常用 μΩ·cm(1 μΩ·cm = 10⁻⁸ Ω·m,书中换算式有 OCR 误差)、Ω·mm²/m。工程上用${T('相对电导率')} IACS%:国际标准软纯铜(20 ℃,ρ = 0.01724 Ω·mm²/m)定为 100%,Fe 17%、Al 65%。元素固体按电性能和温度影响分金属导体、半导体、绝缘体三类:银 ρ = 1.5×10⁻⁶ Ω·cm,锰 260×10⁻⁶ Ω·cm,绝缘体可达 10²² Ω·cm(右图)。</p>
+<p><b>导电机制三步深入</b>:经典自由电子论认为<b>所有</b>自由电子都参与导电,σ = ne²l/(m v̄)(2.4);量子自由电子论说明只有<b>费米面附近</b>的电子才贡献;能带理论严格导出 σ = n_ef e² l_F/(m* v_F)(2.5)——n → n_ef(实际参加导电的电子数),m → ${T('有效质量')} m*(计入点阵对电场的作用),它不仅适用于金属也适用于非金属。电子波通过<b>理想晶体点阵(0 K)不受散射</b>;只有周期性被破坏处(热振动、异类原子、位错、点缺陷)电子波才发生(不相干)散射,这是金属有电阻的根本原因。令 1/l = ${T('散射系数', 'μ')},则 ρ = m* v_F μ/(n_ef e²)(2.6)。温度升高离子振幅增大 → μ 随温度上升;电子速度和数目基本与温度无关。</p>
+<div class="eq">当前模型(τ ∝ 1/散射率):散射率 ${gam.toFixed(1)}(基本 1 + 温度 ${(14 * P.T1).toFixed(1)} + 杂质 ${(30 * P.im1).toFixed(1)});平均自由时间 τ ∝ ${tau.toFixed(3)};电导率 σ ∝ ${sig.toFixed(3)};测得漂移速度 ≈ ${(this.vd || 0).toFixed(2)}(与 E·τ = ${(P.E1 * 0.9 * tau).toFixed(2)} 对应)</div>
+<p>注:这里的粒子模拟是德鲁德模型的教学示意(速度单位任意),并不是能带计算;它对应书中“散射越多、σ 越小”的结论。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, el = this.el || []; for (let i = 0; i < 10; i++) for (let j = 0; j < 5; j++) dot(g, W * (0.05 + 0.9 * i / 9), H * (0.1 + 0.8 * j / 4), 4.5, alpha(C.c2, 0.35 + 0.4 * P.T1 * Math.abs(Math.sin(P.t * 9 + i * 3 + j)))); const nd = Math.round(P.im1 * 18); for (let k = 0; k < nd; k++) dot(g, W * ((k * 0.37 + 0.13) % 1), H * ((k * 0.61 + 0.2) % 1), 6, alpha(C.gap, 0.7));
+    el.forEach(e => { dot(g, e.x * W, e.y * H, 3.2, e.fl > 0 ? '#e0a000' : C.accent); if (e.fl > 0) { g.strokeStyle = alpha('#e0a000', e.fl); g.lineWidth = 1.5; g.beginPath(); g.arc(e.x * W, e.y * H, 4 + 10 * (1 - e.fl), 0, TAU); g.stroke(); } });
+    arrow(g, W * 0.7, H - 16, W * 0.7 + 60 * Math.min(1, P.E1 / 2), H - 16, C.ink, 3); txt(g, 'E', W * 0.7 - 10, H - 16, C.ink, 13, 'right', 'middle', 700); txt(g, `漂移速度 v_d ≈ ${(this.vd || 0).toFixed(2)}`, 12, H - 16, C.accent, 13, 'left', 'middle', 700); txt(g, '蓝点 = 离子(振幅随温度),红点 = 杂质', 12, 14, C.muted, 11.5, 'left'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, rows = [['银', 1.5e-6, C.accent], ['铜(IACS 100%)', 1.724e-6, C.accent], ['铝 (65%)', 2.65e-6, C.accent], ['铁 (17%)', 1.0e-5, C.accent], ['锰', 2.6e-4, C.accent], ['半导体(示意 10⁻³–10⁹)', 1e3, C.c2], ['绝缘体', 1e22, C.gap]], L = 130, R = 16, T0 = 12, B0 = 28, pw = W - L - R, rh = (H - T0 - B0) / rows.length, X = v => L + (Math.log10(v) + 7) / 29 * pw;
+    [-6, 0, 6, 12, 18, 22].forEach(e => { ln(g, X(Math.pow(10, e)), T0, X(Math.pow(10, e)), H - B0, C.grid, 1); txt(g, '10' + String(e).replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]), X(Math.pow(10, e)), H - B0 + 6, C.muted, 11, 'center', 'top'); }); txt(g, 'ρ / (Ω·cm)', W - R, H - 6, C.muted, 11.5, 'right', 'bottom');
+    rows.forEach(([nm, v, col], i) => { const y = T0 + rh * (i + 0.5); txt(g, nm, L - 6, y, C.ink, 11.5, 'right'); g.fillStyle = col; g.fillRect(L, y - rh * 0.28, X(v) - L, rh * 0.56); }); }
+});
+
+/* ===================== ② 马西森定律与电阻–温度关系 ===================== */
+const rhoT = (T, th, rp) => rp + bg(T, th) * (1 - rp * 0 ) ;
+STEPS.push({ tab: ['② 马西森定律 · 电阻与温度', 'ρ = ρ′ + ρ(T)'], aT: '金属电阻率随温度(ρ(T) 用布洛赫–格吕奈森函数)', aS: '理想晶体 ρ→0(0 K);含杂质/缺陷的金属在低温保留常数剩余电阻 ρ′;高温都趋于线性。三条曲线 = 理想 / 含杂质 / 含缺陷', bT: '双对数坐标看低温的 T⁵ → T → 剩余电阻区', bS: 'T ≪ Θ_D:ρ ∝ T⁵;T > ⅔Θ_D:ρ ∝ T;ρ′ 平台决定 ρ_300K/ρ_4.2K',
+  enter() { P.TD2 = 300; P.rr2 = 3; P.T2 = 150; syncCtl(); },
+  ctl: [['TD2', '德拜温度 Θ_D / K', 100, 500, 5, v => v + ' K'], ['rr2', '剩余电阻 ρ′ / ρ(300K) / %', 0, 20, 0.1, v => f1(v) + '%'], ['T2', '当前温度 T / K', 2, 400, 1, v => v + ' K']],
+  lesson() { const th = P.TD2, rp = P.rr2 / 100, r300 = bg(300, th) + rp / (1 - rp) * 0, rho = T => bg(T, th) / bg(300, th) * (1 - rp) + rp, rr = rho(300) / rho(4.2); return `<h3>② ${T('马西森定律')}与电阻率–温度关系(2.2.1–2.2.2)</h3>
+<p>金属中含少量杂质时,杂质使正常结构畸变,对电子波的作用像空气中尘埃对光传播的影响,引起额外散射。此时散射系数由两部分组成 μ = μ_T + Δμ(2.7),μ_T 与温度成正比,Δμ 与杂质浓度成正比而<b>与温度无关</b>。于是总电阻包括金属的基本电阻和溶质(杂质)引起的电阻——这就是马西森定律 ρ = ρ′ + ρ(T)(2.8),ρ(T) 与温度有关,ρ′ 与杂质浓度、点缺陷、位错有关。高温时 ρ(T) 项起主导;低温时 ρ′ 是主要的。极低温度(一般 4.2 K)测得的电阻率称${T('剩余电阻率')},它或相对电阻率 ρ_300K/ρ_4.2K 是衡量金属纯度的重要指标;目前生产的金属单晶体 ρ_300K/ρ_4.2K 大于 2×10⁴,钨单晶体达 3×10⁵,由 4.2 K 到熔点电阻率变化 5×10⁶ 倍。</p>
+<p>温度越高电阻越大。0 ℃ 和 T ℃ 下 ρ_t = ρ₀(1 + αT)(2.9),一般高于室温时对大多数金属适用;${T('电阻温度系数')} ᾱ = (ρ_t − ρ₀)/(ρ₀T)(2.10),真温度系数 α_t = (dρ/dt)/ρ_t(2.11)。除过渡族金属外所有纯金属 ᾱ ≈ 4×10⁻³ /℃;过渡族尤其铁磁金属较高:铁约 6×10⁻³,钴 6.6×10⁻³,镍 6.2×10⁻³。严格地说各温区规律不同(图 2.3):<b>T > ⅔Θ_D</b>,ρ(T) = αT,正比于温度;<b>T ≪ Θ_D</b>,ρ ∝ T⁵(${T('德拜温度')}见第 5 章);一般认为纯金属整个温区的电阻都来自${T('电子–声子散射')},只在极低温(~2 K)电子–电子散射使 ρ ∝ T²。</p>
+<p><b>三个反常</b>:(1) 金属熔化时电阻增高 1.5–2 倍(规则排列破坏、散射增强,图 2.4 的钾、钠);但锑反常——熔化时共价结合变金属结合,电阻反而下降。(2) 过渡族金属的电阻–温度关系常出现反常,铁磁金属在居里点以下偏离线性;接近居里点时电阻率的反常降低量 Δρ 与自发磁化强度平方成正比,Δρ = αM_s²(2.12)(来自 d 与 s 壳层电子云的相互作用)。</p>
+<div class="eq">Θ_D = ${th} K,ρ′ = ${f1(P.rr2)}% ρ(300K);ρ(${P.T2} K) = ${(rho(P.T2) * 100).toFixed(2)}% × ρ(300K);相对电阻率 ρ(300K)/ρ(4.2K) = ${rr > 1e4 ? sci(rr) : rr.toFixed(1)}
+${P.T2 < th / 6 ? '低温区 T ≪ Θ_D:ρ(T) ∝ T⁵' : P.T2 > th * 2 / 3 ? '高温区 T > ⅔Θ_D:ρ(T) ∝ T' : '过渡区'}</div>
+<p>说明:布洛赫–格吕奈森公式是补充的理论形式,用来把书中 T 与 T⁵ 两个极限连成光滑曲线;书中没有给出该式。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 0, x1: 400, y0: 0, y1: 1.1 + P.rr2 / 100, xl: 'T / K', yl: 'ρ / ρ(300 K,理想)' }), th = P.TD2, rp = P.rr2 / 100, n300 = bg(300, th);
+    curve(g, T => bg(T, th) / n300, 2, 400, ax.X, ax.Y, alpha(C.c2, 0.9), 2.4, [], 150); curve(g, T => rp + bg(T, th) / n300, 2, 400, ax.X, ax.Y, C.accent, 3.2, [], 150); curve(g, T => rp * 0.45 + bg(T, th) / n300, 2, 400, ax.X, ax.Y, C.c3, 2.4, [], 150); ln(g, ax.X(th * 2 / 3), ax.T, ax.X(th * 2 / 3), ax.T + ax.ph, C.muted, 1, [4, 3]); txt(g, '⅔Θ_D', ax.X(th * 2 / 3) + 3, ax.T + 12, C.muted, 11.5, 'left');
+    ln(g, ax.X(0), ax.Y(rp), ax.X(60), ax.Y(rp), alpha(C.gap, 0.8), 1.3, [3, 3]); txt(g, 'ρ′', ax.X(4), ax.Y(rp) - 8, C.gap, 12.5, 'left', 'bottom', 700); dot(g, ax.X(P.T2), ax.Y(rp + bg(P.T2, th) / n300), 7, C.gap); txt(g, '蓝:理想晶体  橙:含杂质(当前 ρ′)  绿:含缺陷', ax.X(398), ax.Y(0.08), C.muted, 11.5, 'right'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, th = P.TD2, rp = P.rr2 / 100, n300 = bg(300, th), ax = axes(g, W, H, { x0: 0, x1: 2.6, y0: -6, y1: 0.4, xl: 'lg T', yl: 'lg(ρ/ρ₃₀₀)', xt: [[0, '1 K'], [1, '10 K'], [2, '100 K']] }), lg = v => Math.log10(Math.max(v, 1e-8)), f = x => lg(rp + bg(Math.pow(10, x), th) / n300);
+    curve(g, x => lg(bg(Math.pow(10, x), th) / n300), 0.05, 2.6, ax.X, ax.Y, alpha(C.c2, 0.9), 2.2, [], 140); curve(g, f, 0.05, 2.6, ax.X, ax.Y, C.accent, 3.2, [], 140);
+    const x5 = Math.log10(th / 25); ln(g, ax.X(x5 - 0.35), ax.Y(lg(bg(Math.pow(10, x5 - 0.35), th) / n300) + 0.0), ax.X(x5 + 0.35), ax.Y(lg(bg(Math.pow(10, x5 - 0.35), th) / n300) + 3.5 * 0.7), C.gap, 1.4, [4, 3]); txt(g, '斜率 5(T⁵)', ax.X(x5 + 0.1), ax.Y(lg(bg(Math.pow(10, x5), th) / n300)) + 24, C.gap, 11.5, 'left'); txt(g, '平台 = ρ′', ax.X(0.3), ax.Y(lg(rp)) - 8, C.gap, 11.5, 'left', 'bottom'); dot(g, ax.X(Math.log10(P.T2)), ax.Y(f(Math.log10(P.T2))), 6, C.ink); }
+});
+
+/* ===================== ③ 压力、冷加工、缺陷 ===================== */
+const PCOEF = { Pb: -12.99, Mg: -4.39, Al: -4.28, Ag: -3.45, Cu: -2.88, Au: -2.94, Ni: -1.85, Fe: -2.34, Pd: -2.13, Pt: -1.93, Rh: -1.64, Mo: -1.30, Ta: -1.45, W: -1.37 };
+const fVac = Ta => 1 / (1 + Math.exp((Ta - 450) / 40)), fDis = Ta => 1 / (1 + Math.exp((Ta - 850) / 50));
+STEPS.push({ tab: ['③ 压力 · 冷加工 · 缺陷', '空位、位错对电阻的贡献'], aT: '冷加工变形量 ε 与电阻率增量 Δρ,以及退火回复', aS: 'Δρ = Aεⁿ + Bεᵐ(范比伦式):空位项(蓝)在较低温退火消失,位错项(橙)保留到再结晶温度;A、B 为示意值', bT: '静压力下的电阻率,以及淬火冻结空位的附加电阻', bS: '正常金属 ρ 随压力下降(ρ_p = ρ₀(1+φp));淬火温度越高、空位形成能越小,冻结下来的空位越多',
+  enter() { P.ep3 = 0.4; P.Ta3 = 300; P.Tq3 = 1000; P.E3 = 1.0; P.p3 = 1.0; this.mt = 'Cu'; syncCtl(); },
+  ctl: [['ep3', '冷加工变形量 ε', 0, 1, 0.01, f2], ['Ta3', '退火温度 / K', 300, 1100, 5, v => v + ' K'], ['p3', '静压力 p / GPa', 0, 1.2, 0.02, f2], ['Tq3', '淬火温度 / K', 500, 1300, 10, v => v + ' K'], ['E3', '空位形成能 E / eV', 0.5, 2, 0.05, f2]],
+  btn: ['Pb', 'Cu', 'Fe', 'W'].map(m => [m, function () { }]),
+  lesson() { const A = 3.0, nn = 1.9, B = 6.0, mm = 1.3, e = P.ep3, dv = A * Math.pow(e, mm) * fVac(P.Ta3), dd = B * Math.pow(e, nn) * fDis(P.Ta3), dq = Math.exp(-P.E3 * 11604.5 / P.Tq3), kp = (PCOEF[this.mt || 'Cu'] || -2.88) * 1e-6 * 1.0197e4; return `<h3>③ 压力、冷加工和缺陷对电阻率的影响(2.2.3–2.2.4)</h3>
+<p><b>压力</b>:流体静压压缩(高达 1.2 GPa)时大多数金属电阻率下降,因为原子间距缩小,内部缺陷形态、电子结构、费米能和能带结构都变化。ρ_p = ρ₀(1 + φp)(2.13),φ 为压力系数(负值,10⁻⁵–10⁻⁶ 量级)。随压力增大电阻率下降的称${T('正常金属')}(Fe、Co、Ni、Pd、Pt、Ir、Cu、Ag、Au、Zr、Hf 等,表 2.2:Pb −12.99、Cu −2.88、Fe −2.34,单位 10⁻⁶ cm²/kg),反之为反常金属(碱金属、稀土、Ca、Sr、Sb、Bi 多数)。很大压力还可使半导体和绝缘体变成导体甚至超导体(表 2.3:S 40 GPa,Se 12.5,Si 16,Ge 12,I 22…)。</p>
+<p><b>冷加工</b>:室温下纯金属(铁、铜、银、铝)大变形后电阻率只增加 2%–6%;钨、钼例外(钨增 30%–50%,钼 15%–20%);单相固溶体冷加工后增加 10%–20%,有序固溶体可增加 100% 以上;镍–铬、镍–铜–锌、铁–铬–铝形成 K 状态时冷加工反而使电阻降低。原因是晶格畸变(空位、位错)增加电子散射几率,并改变原子间键合。按马西森定律 ρ = ρ′ + ρ_M(2.14),ρ′ 与温度无关,所以 ρ′/ρ 的比值随温度降低而增大——<b>低温电阻法研究冷加工更合适</b>。退火可使电阻回复(图 2.8)。设 Δρ = Δρ_空位 + Δρ_位错(2.15):空位在退火温度足以使空位扩散时消失;位错电阻保留到再结晶温度。范比伦:Δρ = Cεⁿ(2.16)(n 在 0–2),考虑二者写成 Δρ = Aεⁿ + Bεᵐ(2.17):铂 n = 1.9、m = 1.3;钨 n = 1.73、m = 1.2。(书中未给 A、B 的数值,图中取示意值,且把更高的指数配位错项,是为了显示形状。)</p>
+<p><b>缺陷</b>:空位、间隙原子、位错使电阻率增加;低温下纯金属电阻率由剩余电阻率 ρ′ 决定,因此可估价单晶完整性,半导体单晶电阻值也按此原则人为控制。表征点、线、面缺陷用:1 at% 空位(或间隙)、单位体积位错线长度、单位体积晶界面积引起的电阻变化(表 2.4 列出 Cu、Ag、Au、Al、Ni、Pt、Fe、W、Zr、Mo 的空位与位错数值,OCR 无法可靠对应到各金属,此处不引用具体数字)。高温淬火冻结空位:Δρ = A e^(−E/kT)(2.18)。<b>点缺陷引起的剩余电阻变化远大于线缺陷</b>。形变量不大时 Δρ_位错 与位错密度线性相关(图 2.9):4.2 K 下 Fe ≈ 10⁻¹⁸ΔN,Mo ≈ 5.0×10⁻¹⁶ΔN,W ≈ 6.7×10⁻¹⁷ΔN;一般金属形变 8% 时 ΔN ≈ 10⁵–10⁸ /cm²,位错贡献仅 10⁻¹¹–10⁻⁸ Ω·cm,接近再结晶温度时可忽略。</p>
+<div class="eq">ε = ${f2(e)},退火 ${P.Ta3} K:空位项 ${dv.toFixed(2)}(保留 ${(fVac(P.Ta3) * 100).toFixed(0)}%),位错项 ${dd.toFixed(2)}(保留 ${(fDis(P.Ta3) * 100).toFixed(0)}%)(相对单位)
+${this.mt || 'Cu'}:φ ≈ ${(PCOEF[this.mt || 'Cu']).toFixed(2)}×10⁻⁶ cm²/kg = ${(kp).toExponential(2)} /GPa → p = ${f2(P.p3)} GPa 时 ρ/ρ₀ = ${(1 + kp * P.p3).toFixed(4)}
+淬火 ${P.Tq3} K、E = ${f2(P.E3)} eV:冻结空位 Δρ ∝ e^(−E/kT) = ${sci(dq)}(相对)</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, A = 3.0, B = 6.0, nn = 1.9, mm = 1.3, ax = axes(g, W, H, { x0: 0, x1: 1, y0: 0, y1: 10, xl: '变形量 ε', yl: 'Δρ(相对单位)' }), fv = fVac(P.Ta3), fd = fDis(P.Ta3); curve(g, e => A * Math.pow(e, mm) * fv, 0, 1, ax.X, ax.Y, alpha(C.c2, 0.9), 2.4, [], 80); curve(g, e => B * Math.pow(e, nn) * fd, 0, 1, ax.X, ax.Y, alpha(C.gap, 0.9), 2.4, [], 80); curve(g, e => A * Math.pow(e, mm) * fv + B * Math.pow(e, nn) * fd, 0, 1, ax.X, ax.Y, C.accent, 3.2, [], 80); dot(g, ax.X(P.ep3), ax.Y(A * Math.pow(P.ep3, mm) * fv + B * Math.pow(P.ep3, nn) * fd), 7, C.ink);
+    ln(g, ax.X(0), ax.Y(A * mm * 0 + 0), ax.X(0), ax.Y(0), C.muted, 1); txt(g, '蓝:空位  橙:位错  黑线:合计', ax.X(0.02), ax.Y(9.3), C.muted, 11.5, 'left'); txt(g, `退火 ${P.Ta3} K`, ax.X(0.98), ax.Y(9.3), C.ink, 12.5, 'right', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, hw = W / 2, mt = this.mt || 'Cu', kp = PCOEF[mt] * 1e-6 * 1.0197e4; const a1 = axes(g, hw, H, { x0: 0, x1: 1.2, y0: 0.7, y1: 1.02, xl: 'p / GPa', yl: 'ρ_p / ρ₀', L: 44, R: 8 }); Object.entries(PCOEF).forEach(([m, c]) => curve(g, p => 1 + c * 1e-6 * 1.0197e4 * p, 0, 1.2, a1.X, a1.Y, alpha(C.muted, 0.35), 1, [], 4)); curve(g, p => 1 + kp * p, 0, 1.2, a1.X, a1.Y, C.accent, 3, [], 10); dot(g, a1.X(P.p3), a1.Y(1 + kp * P.p3), 6, C.gap); txt(g, mt, a1.X(1.18), a1.Y(1 + kp * 1.18) - 6, C.accent, 12.5, 'right', 'bottom', 700);
+    g.save(); g.translate(hw, 0); const a2 = axes(g, hw, H, { x0: 500, x1: 1300, y0: 0, y1: 1, xl: '淬火温度 / K', yl: '冻结空位 Δρ(归一)', L: 44, R: 8 }); const fq = (T, E) => Math.exp(-E * 11604.5 / T), mx = fq(1300, 0.5); [0.7, 1.0, 1.4].forEach(E => curve(g, T => fq(T, E) / mx, 500, 1300, a2.X, a2.Y, alpha(C.muted, 0.6), 1.2, [4, 3], 60)); curve(g, T => fq(T, P.E3) / mx, 500, 1300, a2.X, a2.Y, C.accent, 3, [], 60); dot(g, a2.X(P.Tq3), a2.Y(fq(P.Tq3, P.E3) / mx), 6, C.gap); g.restore(); }
+});
+STEPS[2].btn = ['Pb', 'Cu', 'Fe', 'W'].map(m => [m, () => { STEPS[2].mt = m; refreshLesson(); }]);
+
+/* ===================== ④ 尺寸效应与各向异性 ===================== */
+const ANI = { Be: [4.22, 3.83], Y: [72, 35], Mg: [4.48, 3.74], Zn: [5.83, 6.15], Sc: [68, 30], Cd: [6.54, 7.79], Bi: [100, 127], Sn: [13.3, 9.05] };
+STEPS.push({ tab: ['④ 尺寸效应 · 各向异性', '薄膜、细丝与晶轴方向'], aT: '薄膜/细丝:表面散射带来的附加电阻 ρ_d = ρ_∞(1 + L/d)', aS: '低温纯金属自由程可达毫米级(4.2 K),试样厚度 d 与 L 同量级时表面散射显著;图中红点为电子在表面反射(散射)的示意', bT: '六方等晶系晶体的电阻各向异性与多晶平均', bS: '各向异性系数 ρ⊥/ρ∥ ≠ 1;多晶电阻 ρ = (2ρ⊥ + ρ∥)/3。表 2.6 中 Y、Sc 的各向异性最显著',
+  enter() { P.d4 = 100; P.L4 = 50; P.ra4 = 1.2; this.mt = 'Zn'; syncCtl(); },
+  ctl: [['d4', '样品厚度 d / (10⁻¹⁰ m 单位:Å)', 10, 5000, 10, v => v + ' Å'], ['L4', '体内电子平均自由程 L / Å', 10, 3000, 10, v => v + ' Å'], ['ra4', '各向异性系数 ρ⊥/ρ∥', 0.5, 3, 0.01, f2]],
+  btn: Object.keys(ANI).map(m => [m, () => { STEPS[3].mt = m; const [a, b] = ANI[m]; P.ra4 = a / b; syncCtl(); refreshLesson(); }]),
+  lesson() { const rd = 1 + P.L4 / P.d4, rpol = (2 * P.ra4 + 1) / 3; return `<h3>④ 电阻率的尺寸效应与各向异性(2.2.5–2.2.6)</h3>
+<p><b>尺寸效应</b>:当导电电子的自由程与试样尺寸同一数量级时,导电性同几何尺寸有关,这对金属薄膜和细丝(厚度约 10–100×10⁻¹⁰ m)很重要。低温下随金属纯度提高,电子自由程超过原子间距(4.2 K 时纯金属的自由程可达几个毫米),电子在试样表面的散射构成新的附加电阻,有效散射系数 1/L_ef = 1/L + 1/L_d(2.19),令 L_d = d(薄膜厚度),薄膜电阻率 ρ_d = ρ_∞(1 + L/d)(2.20),ρ_∞ 为大尺寸试样的电阻率。超纯单晶和多晶中发现最多:钼、钨单晶越薄,4.2 K 的电阻 R_4.2K 越高(图 2.10)。</p>
+<p><b>各向异性</b>:立方系晶体金属的电阻各向同性;六方、四方、斜方晶系和菱面体晶系对称性较差,导电性各向异性。系数 ρ⊥/ρ∥(ρ⊥ 垂直六方晶轴,ρ∥ 平行 [0001])随金属和温度而不同(表 2.6)。多晶试样的电阻由不同方向的电阻率表达:ρ_多晶 = (2ρ⊥ + ρ∥)/3(2.21)。</p>
+<div class="eq">d = ${P.d4} Å,L = ${P.L4} Å:ρ_d/ρ_∞ = 1 + L/d = <b>${rd.toFixed(2)}</b>(d ≫ L 时趋于 1;d ≪ L 时变薄,电阻上升很快)
+${this.mt || 'Zn'}:ρ⊥/ρ∥ = ${f2(P.ra4)} → 多晶 ρ/ρ∥ = (2×${f2(P.ra4)} + 1)/3 = ${rpol.toFixed(3)}</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 10, x1: 5000, y0: 1, y1: 8, xl: '厚度 d / Å', yl: 'ρ_d / ρ_∞' }); curve(g, d => Math.min(8, 1 + P.L4 / d), 10, 5000, ax.X, ax.Y, C.accent, 3.2, [], 300); dot(g, ax.X(P.d4), ax.Y(Math.min(8, 1 + P.L4 / P.d4)), 7, C.gap);
+    const by = ax.T + ax.ph * 0.18, bh = 36; g.fillStyle = alpha(C.c2, 0.15); g.fillRect(ax.L + 60, by, ax.pw - 120, bh); g.strokeStyle = C.line; g.strokeRect(ax.L + 60, by, ax.pw - 120, bh); for (let i = 0; i < 6; i++) { const x = ax.L + 70 + ((P.t * 80 * (1 + i * 0.1) + i * 90) % (ax.pw - 140)); dot(g, x, by + 8 + 20 * ((i * 0.37 + P.t * 0.4) % 1), 3.5, C.accent); } txt(g, '薄膜(厚度 d 示意不按比例)', ax.L + ax.pw / 2, by - 6, C.muted, 11.5, 'center', 'bottom'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, keys = Object.keys(ANI), ax = axes(g, W, H, { x0: 0, x1: keys.length, y0: 0, y1: 3.4, xl: '', yl: 'ρ⊥/ρ∥', xt: keys.map((k, i) => [i + 0.5, k]) }); keys.forEach((k, i) => { const r = ANI[k][0] / ANI[k][1]; g.fillStyle = k === this.mt ? C.accent : alpha(C.c2, 0.6); g.fillRect(ax.X(i + 0.15), ax.Y(r), ax.X(i + 0.85) - ax.X(i + 0.15), ax.Y(0) - ax.Y(r)); txt(g, r.toFixed(2), ax.X(i + 0.5), ax.Y(r) - 4, C.ink, 11, 'center', 'bottom', 600); }); ln(g, ax.X(0), ax.Y(1), ax.X(keys.length), ax.Y(1), C.gap, 1.4, [4, 3]); txt(g, '1.0:各向同性', ax.X(keys.length - 0.05), ax.Y(1) - 4, C.gap, 11.5, 'right', 'bottom'); }
+});
+
+/* ===================== ⑤ 固溶体、有序合金与 K 状态 ===================== */
+const Nord = (c, rA, rB, Cc, eta) => rA * (1 - c) + rB * c + Cc * c * (1 - c) * (1 - eta * eta);
+STEPS.push({ tab: ['⑤ 固溶体 · 有序 · K 状态', '为什么合金比纯金属差'], aT: '连续固溶体的电阻率 vs 成分', aS: '电阻率在两组元之间“鼓起”,最大值常在 50 at% 附近;有序度 η 越高鼓起越小(完全有序时恢复线性)', bT: '低浓度溶质(诺伯里–林德)与 K 状态', bS: '左:Δρ = a + bΔZ²(a,b 为示意常数);右:回火时电阻反常升高又消失、冷加工破坏 K 状态',
+  enter() { P.c5 = 0.3; P.rA5 = 1.7; P.rB5 = 2.2; P.C5 = 25; P.eta5 = 0; P.dz5 = 2; P.Tt5 = 450; P.cw5 = 0; syncCtl(); },
+  ctl: [['rA5', '组元 A 电阻率 / (μΩ·cm)', 1, 15, 0.1, f1], ['rB5', '组元 B 电阻率 / (μΩ·cm)', 1, 15, 0.1, f1], ['C5', '固溶散射强度 C / (μΩ·cm)', 0, 60, 0.5, f1], ['eta5', '远程有序度 η', 0, 1, 0.01, f2], ['c5', '成分 c(B 原子分数)', 0, 1, 0.01, f2], ['dz5', '溶质–溶剂价数差 ΔZ', 0, 4, 0.1, f1], ['Tt5', '回火温度 / ℃(K 状态)', 300, 800, 5, v => v + ' ℃'], ['cw5', '冷加工量', 0, 1, 0.01, f2]],
+  lesson() { const r = Nord(P.c5, P.rA5, P.rB5, P.C5, P.eta5), dr = 0.3 + 0.35 * P.dz5 * P.dz5; return `<h3>⑤ 固溶体的电阻率(2.2.7)</h3>
+<p><b>形成固溶体</b>:形成固溶体时合金导电性能降低,即使在高导电金属溶剂中溶入高导电溶质也如此——溶质使溶剂晶格扭曲畸变,破坏势场周期性,增加电子散射几率;但晶格畸变不是唯一因素,还取决于组元的化学相互作用(能带、电子云分布等)。库尔纳科夫指出连续固溶体中成分离组元越远电阻率越高,二元合金最大电阻率常在 50 at% 处,可比组元高几倍;铁磁性及强顺磁性金属组成的固溶体例外(图 2.11–2.12)。低浓度时马西森定律给 ρ = ρ₀ + ρ′,ρ′ = CΔρ(C 为杂质含量,Δρ 为 1 at% 杂质引起的附加电阻率);但不少低浓度非铁磁固溶体偏离马西森定律,故写 ρ = ρ₀ + ρ′ + Δ(2.22),Δ 与温度和溶质浓度有关,浓度越高偏离越严重,至今没有圆满解释。除过渡族外,1 at% 溶质的附加电阻率由溶剂和溶质价数差决定:Δρ = a + b(ΔZ)²(2.23),即${T('诺伯里–林德法则')}(图 2.13、表 2.7;该法则在 Al 基加过渡族溶质时不适用)。</p>
+<p><b>有序合金</b>:固溶体有序化后组元化学作用加强,电子结合更强,导电电子数减少、剩余电阻率增加;但离子势场更对称,电子散射几率大大降低。两种相反影响中后者占优势,所以合金有序化时电阻率降低:Cu₃Au、CuAu 退火(有序)态远低于淬火(无序)态,温度越过有序–无序转变点电阻率明显上升(图 2.14–2.15)。斯米尔诺夫的理论假定完全有序合金在 0 K 像纯金属一样没有电阻,剩余电阻率只在有序被破坏时才有,(2.24) 式给出与成分 c、远程有序度 η 的关系(OCR 缺失,图 2.16 为结果),本页取 ρ′ ∝ c(1−c)(1−η²) 作示意。</p>
+<p><b>${T('K 状态')}(不均匀固溶体)</b>:Ni–Cr、Ni–Cu–Zn、Fe–Cr–Al、Fe–Ni–Mo、Ag–Mn 等含过渡族金属的合金,X 射线和电镜表明是单相,但回火时电阻反常升高(热膨胀、比热、弹性、内耗也有变化),冷加工时电阻明显降低(托马斯最早发现)。X 射线显示固溶体中原子间距显著波动——组元原子不均匀分布,形成约 1000 个原子的聚集区(成分与平均成分不同、不析出独立点阵),其尺度与电子自由程同量级,显著增加电子散射。回火温度超过 550 ℃,聚集消散、电阻升高消失;冷加工在很大程度上破坏这种不均匀组织,电阻显著降低(图 2.17–2.18,80Ni20Cr)。</p>
+<div class="eq">c = ${f2(P.c5)},η = ${f2(P.eta5)}:ρ = ${r.toFixed(2)} μΩ·cm(线性混合 ${(P.rA5 * (1 - P.c5) + P.rB5 * P.c5).toFixed(2)},固溶附加 ${(P.C5 * P.c5 * (1 - P.c5) * (1 - P.eta5 * P.eta5)).toFixed(2)});c = 0.5 处最大
+ΔZ = ${f1(P.dz5)}:Δρ ≈ a + bΔZ² = ${dr.toFixed(2)} μΩ·cm/at%(a = 0.3,b = 0.35 为示意)</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, mx = Math.max(10, P.rA5, P.rB5, P.C5 / 4 + Math.max(P.rA5, P.rB5)) * 1.1, ax = axes(g, W, H, { x0: 0, x1: 1, y0: 0, y1: mx, xl: 'c(B 的原子分数)', yl: 'ρ / (μΩ·cm)' }); curve(g, c => P.rA5 * (1 - c) + P.rB5 * c, 0, 1, ax.X, ax.Y, alpha(C.muted, 0.6), 1.5, [4, 3], 20); curve(g, c => Nord(c, P.rA5, P.rB5, P.C5, 0), 0, 1, ax.X, ax.Y, alpha(C.gap, 0.8), 2, [], 80); curve(g, c => Nord(c, P.rA5, P.rB5, P.C5, P.eta5), 0, 1, ax.X, ax.Y, C.accent, 3.2, [], 80); dot(g, ax.X(P.c5), ax.Y(Nord(P.c5, P.rA5, P.rB5, P.C5, P.eta5)), 7, C.ink); txt(g, '灰虚线:线性混合  橙:无序  蓝:当前有序度', ax.X(0.02), ax.Y(mx * 0.96), C.muted, 11.5, 'left'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, hw = W / 2, a1 = axes(g, hw, H, { x0: 0, x1: 4, y0: 0, y1: 6, xl: 'ΔZ', yl: 'Δρ / (μΩ·cm/at%)', L: 44, R: 8 }); curve(g, z => 0.3 + 0.35 * z * z, 0, 4, a1.X, a1.Y, C.accent, 3, [], 40); dot(g, a1.X(P.dz5), a1.Y(0.3 + 0.35 * P.dz5 * P.dz5), 6, C.gap);
+    g.save(); g.translate(hw, 0); const a2 = axes(g, hw, H, { x0: 300, x1: 800, y0: 0.95, y1: 1.2, xl: '回火温度 / ℃', yl: 'ρ/ρ₀', L: 44, R: 8 }); const fK = (T, cw) => 1 + 0.15 * Math.exp(-Math.pow((T - 450) / 80, 2)) * (T > 550 ? Math.exp(-(T - 550) / 40) : 1) * (1 - 0.85 * cw); curve(g, T => fK(T, 0), 300, 800, a2.X, a2.Y, alpha(C.muted, 0.6), 1.5, [4, 3], 100); curve(g, T => fK(T, P.cw5), 300, 800, a2.X, a2.Y, C.accent, 3, [], 100); dot(g, a2.X(P.Tt5), a2.Y(fK(P.Tt5, P.cw5)), 6, C.gap); txt(g, 'K 状态(示意形状)', a2.X(790), a2.Y(1.18), C.muted, 11.5, 'right'); g.restore(); }
+});
+
+/* ===================== ⑥ 化合物、中间相与多相合金 ===================== */
+STEPS.push({ tab: ['⑥ 化合物 · 中间相 · 多相合金', '混合规则'], aT: '两相合金的电导率 σ_c vs 相α的体积分数', aS: '书中式(2.25):σ_c = σ_αV_α + σ_β(1 − V_α),要求两相导电率相近(比值 0.75–0.95)且等轴晶粒;比值悬殊时需用别的混合规则(平行/串联界限)', bT: '电阻率与相图的对应关系(示意)', bS: '连续固溶体:非线性;两相区:近似线性;生成化合物 AB:电阻率出现尖峰(键合由金属键变共价/离子键)',
+  enter() { P.va6 = 0.5; P.sr6 = 0.85; syncCtl(); },
+  ctl: [['va6', 'α 相体积分数 V_α', 0, 1, 0.01, f2], ['sr6', '电导率比 σ_β/σ_α', 0.02, 1, 0.01, f2]],
+  lesson() { const sa = 1, sb = P.sr6, V = P.va6, lin = sa * V + sb * (1 - V), par = lin, ser = 1 / (V / sa + (1 - V) / sb), mg = sa * (sb + 2 * sa + 2 * (1 - V) * (sb - sa)) / (sb + 2 * sa - (1 - V) * (sb - sa)); return `<h3>⑥ 化合物、中间相、多相合金的电阻率(2.2.8)</h3>
+<p><b>化合物和中间相</b>:两种金属原子形成化合物时,电阻率比纯组元高很多,原因是键合方式发生质的变化——至少部分由金属键变成共价键或离子键;有些金属化合物本身就是半导体。中间相的导电性介于固溶体与化合物之间;电子化合物电阻率相当高,随温度升高而增高,熔点处反而下降;${T('间隙相')}的导电性与金属相似,部分是良导体。</p>
+<p><b>多相合金</b>:两个以上相的合金的电阻率应是各相电阻率的某种组合,但电阻率对组织十分敏感(两相晶粒大小影响很大;当一种相(夹杂物)的大小与电子波长同一数量级时,电阻率升高可达 10%–15%),所以很难计算。若是等轴晶粒的两相混合物且两相导电率相近(比值 0.75–0.95),平衡状态下电导率与体积浓度成直线关系:σ_c = σ_αV_α + σ_β(1 − V_α)(2.25),V_α + V_β = 1。图 2.19:(a) 连续固溶体电阻率随成分非线性;(b) α+β 两相区呈线性,而相图两端的固溶体区非线性;(c) 具有 AB 化合物的合金,电阻率在化合物成分处达到极大。</p>
+<p>补充:比值远离 1 时直线关系不再成立。这时两个极限给出范围——“并联”(电流沿着相走,即 (2.25))是上界,“串联”(电流必须穿过相间)是下界;若 β 相是分散的小颗粒包在 α 基体里,可用麦克斯韦–加内特式估计(取 α 为基体)。下面几条曲线可对照看出:σ_β/σ_α 接近 1 时三者几乎重合,所以书中才限定 0.75–0.95 的范围。</p>
+<div class="eq">V_α = ${f2(V)},σ_β/σ_α = ${f2(P.sr6)}:σ_c(2.25 并联上界)= ${lin.toFixed(3)};串联下界 = ${ser.toFixed(3)};麦克斯韦–加内特 = ${mg.toFixed(3)}(单位 σ_α);上下界相差 ${((lin - ser) / lin * 100).toFixed(1)}%</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 0, x1: 1, y0: 0, y1: 1.05, xl: 'V_α', yl: 'σ_c / σ_α' }), sb = P.sr6; curve(g, V => V + sb * (1 - V), 0, 1, ax.X, ax.Y, C.accent, 3.2, [], 40); curve(g, V => 1 / (V + (1 - V) / sb), 0, 1, ax.X, ax.Y, alpha(C.gap, 0.9), 2, [5, 3], 80); curve(g, V => (sb + 2 + 2 * (1 - V) * (sb - 1)) / (sb + 2 - (1 - V) * (sb - 1)), 0, 1, ax.X, ax.Y, alpha(C.c2, 0.9), 2, [], 80); dot(g, ax.X(P.va6), ax.Y(P.va6 + sb * (1 - P.va6)), 7, C.ink); txt(g, '蓝(粗):式(2.25)  橙虚:串联  蓝细:麦克斯韦–加内特', ax.X(0.02), ax.Y(0.08), C.muted, 11.5, 'left'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, pw = W - 60, X = x => 30 + x * pw, y0 = H * 0.08, hh = H * 0.84 / 3 - 12; const rows = [['(a) 连续固溶体', c => 1 + 4 * c * (1 - c)], ['(b) 两相混合 α+β', c => c < 0.2 ? 1 + 5 * c : c > 0.8 ? 1.6 + 5 * (1 - c) * 0.5 + 0.8 * (c - 0.8) * 0 : 1 + 5 * 0.2 + (c - 0.2) * (2.1 - 2.0) * 0], ['(c) 形成化合物 AB', c => 1 + 6 * Math.exp(-Math.pow((c - 0.5) / 0.08, 2)) + 1.0 * c]];
+    rows[1][1] = c => c < 0.2 ? 1 + 4 * c : c > 0.8 ? 1.8 - 4 * (c - 0.8) + 0.5 * (c - 0.8) : 1.8 - (c - 0.2) * 0.2; rows.forEach(([nm, f], i) => { const yy = y0 + i * (hh + 14); txt(g, nm, 30, yy, C.ink, 12, 'left', 'bottom', 700); const pts = []; for (let k = 0; k <= 100; k++) { const c = k / 100; pts.push([X(c), yy + hh - f(c) * hh / 7.5]); } ln(g, 30, yy + hh, 30 + pw, yy + hh, C.line, 1); poly(g, pts, C.accent, 2.6); }); txt(g, 'A ← 成分 → B', W / 2, H - 6, C.muted, 11.5, 'center', 'bottom'); }
+});
+
+/* ================= 框架 ================= */
+let cur = 0;
+$('tabs').innerHTML = STEPS.map((s, i) => `<button class="tab" data-s="${i}" aria-pressed="${i === 0}">${s.tab[0]}<small>${s.tab[1]}</small></button>`).join('');
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setStep(+b.dataset.s); });
+function setStep(i) {
+  cur = i; const s = STEPS[i];
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === i)));
+  $('aTitle').textContent = s.aT; $('aSub').textContent = s.aS; $('bTitle').textContent = s.bT; $('bSub').textContent = s.bS;
+  if (typeof refreshLesson === 'function') refreshLesson(); else $('lesson').innerHTML = s.lesson(); if (typeof buildOps === 'function') buildOps(); if (s.enter) s.enter.call(s);
+  $('ctl').innerHTML = (s.ctl || []).map(([k, l, mn, mx, st]) => `<div class="field"><label for="c_${k}">${l}</label><output id="o_${k}"></output><input id="c_${k}" data-k="${k}" type="range" min="${mn}" max="${mx}" step="${st}"></div>`).join('');
+  $('btns').innerHTML = (s.btn || []).map(([l], j) => `<button class="btn" data-b="${j}">${l}</button>`).join('');
+  $('read').hidden = true;
+  syncCtl();
+}
+$('ctl').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; P[k] = +e.target.value; if (k === 'a' || k === 'xi') getJ(); P.wanAuto = false; P.siAuto = false; if (k === 'pathS') P.playing = false; syncCtl(); });
+$('btns').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; STEPS[cur].btn[+b.dataset.b][1](); });
+function syncCtl(quiet) { (STEPS[cur].ctl || []).forEach(([k, , , , , f]) => { const el = $('c_' + k); if (!el) return; if (!quiet || document.activeElement !== el) el.value = P[k]; $('o_' + k).textContent = f(P[k]); }); }
+$('cvA').addEventListener('click', e => { const s = STEPS[cur]; if (!s.click) return; const r = e.currentTarget.getBoundingClientRect(); s.click.call(s, e.clientX - r.left, e.clientY - r.top); });
+
+{ const c = $('cvA'); let dn = false;
+  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { const s = STEPS[cur]; if (!s.drag) return; dn = true; c.setPointerCapture(e.pointerId); s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointermove', e => { const s = STEPS[cur]; c.style.cursor = s.drag ? 'crosshair' : 'default'; if (dn && s.drag) s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointerup', () => dn = false); c.addEventListener('pointercancel', () => dn = false); }
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; P.t += dt;
+  const s = STEPS[cur]; if (s.tick) s.tick.call(s, dt);
+  if (cvs.cvA.w) s.drawA.call(s, begin('cvA')); if (cvs.cvB.w) s.drawB.call(s, begin('cvB'));
+  requestAnimationFrame(frame);
+}
+const themeRefresh = () => readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeRefresh);
+new MutationObserver(themeRefresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+readColors(); setStep(0); requestAnimationFrame(frame);
+
+var refreshLesson = function () { $('lesson').innerHTML = STEPS[cur].lesson(); };
+$('ctl').addEventListener('input', e => { if (e.target.dataset.k) refreshLesson(); });
+window.sim = { P, STEPS, setStep, bg, Nord };
+})();
+</script>
+
+</body>
+</html>
